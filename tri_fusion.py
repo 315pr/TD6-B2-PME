@@ -99,6 +99,9 @@ def liste_est_triee(L,fn_comparaison):
     du point de vue de la fonction de comparaison utilisée """
     return False
 
+    cell = cell.suivant
+return True
+
 def creer_liste_chainee(L, nom, fn_legende, fn_data) :
     """ Insère les éléments d'une liste python dans une liste chainée, en gardant le même ordre. 
     On insère donc en tête dans la liste chainee en commençant par la fin de la liste python """
@@ -150,12 +153,35 @@ def tri_fusion_liste_chainee(tete,fn_comparaison):
     else : 
         return tete
 
-def fusionner_listes_chainees_rec(cell1,cell2,fn_comparaison):
-    """ TODO : Fusionner deux listes triées pour produire une liste globalement triée
-    De manière récursive ! """
+def fusionner_listes_chainees_rec(cell1, cell2, fn_comparaison):
+    """Fusionne récursivement deux listes chaînées triées."""
 
     global nb_comparaisons_listes
     global nb_affectations_listes
+
+    # Cas de base : une des deux listes est vide
+    if cell1 is None:
+        return cell2
+
+    if cell2 is None:
+        return cell1
+
+    # Cas général : comparer les deux premières cellules
+    nb_comparaisons_listes += 1
+
+    if fn_comparaison(cell1.valeur, cell2.valeur) <= 0:
+        cell1.suivant = fusionner_listes_chainees_rec(
+            cell1.suivant, cell2, fn_comparaison
+        )
+        nb_affectations_listes += 1
+        return cell1
+
+    else:
+        cell2.suivant = fusionner_listes_chainees_rec(
+            cell1, cell2.suivant, fn_comparaison
+        )
+        nb_affectations_listes += 1
+        return cell2
 
     # ordre de récurrence ?
 
@@ -175,9 +201,55 @@ def fusionner_listes_chainees_rec(cell1,cell2,fn_comparaison):
     return cell1
 
 
-def fusionner_listes_chainees(cell1, cell2,fn_comparaison):
-    """ TODO: Fusionner deux listes chaînées triées pour produire une liste globalement triée
-    De manière itérative ! """
+def fusionner_listes_chainees(cell1, cell2, fn_comparaison):
+    """Fusionne itérativement deux listes chaînées triées."""
+
+    global nb_comparaisons_listes
+    global nb_affectations_listes
+
+    # Cas où une liste est vide
+    if cell1 is None:
+        return cell2
+
+    if cell2 is None:
+        return cell1
+
+    # Choisir la première cellule du résultat
+    nb_comparaisons_listes += 1
+
+    if fn_comparaison(cell1.valeur, cell2.valeur) <= 0:
+        tete = cell1
+        cell1 = cell1.suivant
+    else:
+        tete = cell2
+        cell2 = cell2.suivant
+
+    fin = tete
+
+    # Fusionner tant que les deux listes ne sont pas vides
+    while cell1 is not None and cell2 is not None:
+
+        nb_comparaisons_listes += 1
+
+        if fn_comparaison(cell1.valeur, cell2.valeur) <= 0:
+            fin.suivant = cell1
+            cell1 = cell1.suivant
+        else:
+            fin.suivant = cell2
+            cell2 = cell2.suivant
+
+        nb_affectations_listes += 1
+        fin = fin.suivant
+
+    # Rattacher la partie restante
+    if cell1 is not None:
+        fin.suivant = cell1
+    else:
+        fin.suivant = cell2
+
+    nb_affectations_listes += 1
+
+    return tete
 
     global nb_comparaisons_listes
     global nb_affectations_listes
@@ -267,9 +339,71 @@ def benchmark(L, nom_liste, taille_max,nombre_pas=20, fn_comparaison=None):
     add_plot(values_abs,values_ord_duree_listes, "Tri fusion de listes : duree","+")
     write_plot("durees_fusion.png","taille liste à trier", "durée (ms)", "Tri fusion pour la liste '" + nom_liste+"'")
 
+def liste_est_triee(L, fn_comparaison):
+    cell = L
+
+    while cell is not None and cell.suivant is not None:
+        if fn_comparaison(cell.valeur, cell.suivant.valeur) > 0:
+            return False
+        cell = cell.suivant
+
+    return True
+
+def comparer_ids(e1, e2):
+    if e1["id_jeu"] < e2["id_jeu"]:
+        return -1
+    elif e1["id_jeu"] > e2["id_jeu"]:
+        return 1
+    else:
+        return 0
+
+
+def comparer_annees(e1, e2):
+    if e1["annee"] < e2["annee"]:
+        return -1
+    elif e1["annee"] > e2["annee"]:
+        return 1
+    else:
+        return 0
+
+
+def comparer_mois(e1, e2):
+    if e1["mois"] < e2["mois"]:
+        return -1
+    elif e1["mois"] > e2["mois"]:
+        return 1
+    else:
+        return 0
+
+
+def comparer_noms(e1, e2):
+    if e1["nom_jeu"] < e2["nom_jeu"]:
+        return -1
+    elif e1["nom_jeu"] > e2["nom_jeu"]:
+        return 1
+    else:
+        return 0
+
 
 
 if __name__ == "__main__":
+    L = init_list_aleatoire(100)
+
+L2 = creer_liste_chainee(
+    L,
+    "Liste de test",
+    afficher_legende_tabulaire,
+    afficher_data_tabulaire
+)
+
+print("Avant le tri :", liste_est_triee(L2.tete, comparer_generique))
+
+L2.tete = tri_fusion_liste_chainee(
+    L2.tete,
+    comparer_generique
+)
+
+print("Après le tri :", liste_est_triee(L2.tete, comparer_generique))
     
     # Partie 1 : tri fusion de listes d'entiers python  #################
     # 1) ajouter à tri_fusion le comptage des opérations et comparaisons

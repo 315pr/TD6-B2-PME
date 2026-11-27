@@ -266,9 +266,9 @@ def tests():
     # --------------------------------------------------
     print("\n--- 1. CRÉATION DES LISTES ---")
 
-    L = ListeChainee("L") # TODO : passer les fonctions d'affichage en paramètre des constructeurs"
-    L1 = ListeChainee("L1")
-    L2 = ListeChainee("L2")
+    L = ListeChainee("L", afficher_legende_simple, afficher_data_simple)
+    L1 = ListeChainee("L1", afficher_legende_simple, afficher_data_simple)
+    L2 = ListeChainee("L2", afficher_legende_simple, afficher_data_simple)
 
     L.inserer_tete(10)
     L.inserer_tete(20)
@@ -502,3 +502,10 @@ def tests():
 
 if __name__ == "__main__":
     tests()
+
+def afficher_legende_simple():
+    print("affichage par callback")
+
+
+def afficher_data_simple(indice, data):
+    print(f"({indice}) {data} ->")
